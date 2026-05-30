@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { Trash2, Share2 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import AuthorAvatar from "@/components/AuthorAvatar";
 
@@ -196,6 +196,35 @@ export default function ArtworkPage({ params }: { params: { id: string } }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [showShareToast, setShowShareToast] = useState(false);
+
+  const handleShare = async () => {
+    if (!artwork) return;
+    const title = artwork.title || "Obra d'art";
+    const author = artwork.author || "Autora";
+    const text = `Memoralis — una obra de ${author}`;
+    const url = window.location.href;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title,
+          text,
+          url,
+        });
+      } catch (err) {
+        console.error("Error sharing:", err);
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(url);
+        setShowShareToast(true);
+        setTimeout(() => setShowShareToast(false), 2000);
+      } catch (err) {
+        console.error("Could not copy text: ", err);
+      }
+    }
+  };
 
   useEffect(() => {
     if (lightboxIndex === null || !artwork?.images?.length) return;
@@ -301,6 +330,13 @@ export default function ArtworkPage({ params }: { params: { id: string } }) {
           </Link>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={handleShare}
+              className="p-2 bg-white border border-stone-200 text-stone-600 hover:text-[#D4752A] hover:bg-amber-50 hover:border-amber-200 rounded-full transition-all shadow-sm"
+              aria-label="Compartir obra"
+            >
+              <Share2 size={18} />
+            </button>
             <Link href={`/artwork/${artwork.id}/edit`} className="px-4 py-2 bg-white border border-stone-200 text-stone-600 hover:text-[#D4752A] hover:border-amber-200 hover:bg-amber-50 rounded-full font-medium transition-all shadow-sm text-sm">
               Editar
             </Link>
@@ -465,6 +501,13 @@ export default function ArtworkPage({ params }: { params: { id: string } }) {
               {lightboxIndex + 1} / {artwork.images.length}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Toast de compartir */}
+      {showShareToast && (
+        <div className="fixed bottom-6 right-6 z-[110] bg-stone-800 text-white px-5 py-3 rounded-xl shadow-lg font-medium text-sm animate-in slide-in-from-bottom-5 fade-in duration-300">
+          Enllaç copiat!
         </div>
       )}
     </main>
