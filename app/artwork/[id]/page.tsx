@@ -196,32 +196,33 @@ export default function ArtworkPage({ params }: { params: { id: string } }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [showShareToast, setShowShareToast] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
-    if (!artwork) return;
-    const title = artwork.title || "Obra d'art";
-    const author = artwork.author || "Autora";
-    const text = `Memoralis — una obra de ${author}`;
     const url = window.location.href;
+    const title = artwork.title || 'Obra sense títol';
+    const author = artwork.author;
 
-    if (navigator.share) {
+    if (navigator.share && window.isSecureContext) {
       try {
-        await navigator.share({
-          title,
-          text,
-          url,
-        });
-      } catch (err) {
-        console.error("Error sharing:", err);
+        await navigator.share({ title, text: `Memoralis — una obra de ${author}`, url });
+      } catch (e) {
+        // usuari ha cancel·lat, no fer res
       }
     } else {
+      // Fallback compatible amb HTTP: input temporal + execCommand
       try {
-        await navigator.clipboard.writeText(url);
-        setShowShareToast(true);
-        setTimeout(() => setShowShareToast(false), 2000);
-      } catch (err) {
-        console.error("Could not copy text: ", err);
+        const el = document.createElement('input');
+        el.value = url;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        // mostrar toast "Enllaç copiat"
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch (e) {
+        console.error('No s\'ha pogut copiar:', e);
       }
     }
   };
@@ -505,7 +506,7 @@ export default function ArtworkPage({ params }: { params: { id: string } }) {
       )}
 
       {/* Toast de compartir */}
-      {showShareToast && (
+      {copied && (
         <div className="fixed bottom-6 right-6 z-[110] bg-stone-800 text-white px-5 py-3 rounded-xl shadow-lg font-medium text-sm animate-in slide-in-from-bottom-5 fade-in duration-300">
           Enllaç copiat!
         </div>
