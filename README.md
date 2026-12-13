@@ -125,3 +125,8 @@ El projecte no vol créixer en totes les direccions — la filosofia KISS és in
 ---
 
 *Made with ☕ and nostalgia by [belchi](https://ibelchi.github.io)*
+
+---
+
+[<img src="https://raw.githubusercontent.com/ibelchi/brand-assets/main/segell-vermell-textura.svg" alt="Segell d’autor d’Israel Belchi" width="48" />](https://ibelchi.github.io/)
+
