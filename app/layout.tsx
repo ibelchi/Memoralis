@@ -54,6 +54,7 @@ export default function RootLayout({
         <ServiceWorkerRegistration />
         <ToastProvider>
           {children}
+          <footer style={{textAlign: 'center', padding: '16px'}}><img src="/segell-autor.svg" alt="Segell d’autor d’Israel Belchi" width={32} height={42} style={{display: 'inline-block', objectFit: 'contain'}} /></footer>
         </ToastProvider>
       </body>
     </html>
